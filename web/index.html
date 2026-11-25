@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency SOS System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand">🛡️ Emergency SOS</div>
+        <button id="logoutBtn" class="logout hidden" onclick="logout()">Logout</button>
+    </header>
+
+    <main>
+        <!-- LOGIN -->
+        <section id="loginSection" class="auth-card">
+            <h1>Welcome Back</h1>
+            <p class="muted">Login to your emergency safety account</p>
+
+            <form id="loginForm">
+                <label>Email</label>
+                <input type="email" id="loginEmail" required placeholder="Enter your email">
+
+                <label>Password</label>
+                <input type="password" id="loginPassword" required placeholder="Enter password">
+
+                <button class="primary-btn" type="submit">Login</button>
+            </form>
+
+            <p class="switch-text">
+                Don't have an account?
+                <a href="#" onclick="showRegister()">Register here</a>
+            </p>
+            <p id="loginMessage" class="message"></p>
+        </section>
+
+        <!-- REGISTER -->
+        <section id="registerSection" class="auth-card hidden">
+            <h1>Create Account</h1>
+            <p class="muted">Register for emergency assistance</p>
+
+            <form id="registerForm">
+                <label>Full Name</label>
+                <input type="text" id="regName" required placeholder="Your full name">
+
+                <label>Email</label>
+                <input type="email" id="regEmail" required placeholder="Your email">
+
+                <label>Password</label>
+                <input type="password" id="regPassword" required minlength="6" placeholder="Minimum 6 characters">
+
+                <button class="primary-btn" type="submit">Create Account</button>
+            </form>
+
+            <p class="switch-text">
+                Already registered?
+                <a href="#" onclick="showLogin()">Login here</a>
+            </p>
+            <p id="registerMessage" class="message"></p>
+        </section>
+
+        <!-- DASHBOARD -->
+        <section id="dashboardSection" class="hidden">
+            <div class="welcome">
+                <h1>Emergency Dashboard</h1>
+                <p id="welcomeName">Welcome</p>
+                <p class="muted">Your safety matters. Stay prepared.</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="sos-card">
+                    <h2>Need Emergency Help?</h2>
+                    <p>Press the button to generate an SOS alert.</p>
+                    <button class="sos-button" onclick="generateSOS()">SOS</button>
+                    <p class="small-text">This demo saves an alert to your database.</p>
+                </div>
+
+                <div class="panel">
+                    <h2>Emergency Contacts</h2>
+                    <form id="contactForm">
+                        <input id="contactName" required placeholder="Contact name">
+                        <input id="contactPhone" required placeholder="Phone number">
+                        <input id="contactRelation" placeholder="Relationship">
+                        <button class="primary-btn" type="submit">Add Contact</button>
+                    </form>
+                    <div id="contactList"></div>
+                </div>
+
+                <div class="panel history-panel">
+                    <div class="panel-heading">
+                        <h2>Alert History</h2>
+                        <button class="small-btn" onclick="loadHistory()">Refresh</button>
+                    </div>
+                    <div id="historyList">No alerts loaded.</div>
+                </div>
+            </div>
+
+            <div class="helplines">
+                <strong>Emergency Helplines</strong>
+                <span>112 Police</span>
+                <span>108 Ambulance</span>
+                <span>101 Fire</span>
+            </div>
+        </section>
+    </main>
+
+    <footer>Emergency SOS and Contact Alert System</footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
