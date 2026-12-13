@@ -15,7 +15,6 @@
     </header>
 
     <main>
-        <!-- LOGIN -->
         <section id="loginSection" class="auth-card">
             <h1>Welcome Back</h1>
             <p class="muted">Login to your emergency safety account</p>
@@ -37,7 +36,6 @@
             <p id="loginMessage" class="message"></p>
         </section>
 
-        <!-- REGISTER -->
         <section id="registerSection" class="auth-card hidden">
             <h1>Create Account</h1>
             <p class="muted">Register for emergency assistance</p>
@@ -62,7 +60,6 @@
             <p id="registerMessage" class="message"></p>
         </section>
 
-        <!-- DASHBOARD -->
         <section id="dashboardSection" class="hidden">
             <div class="welcome">
                 <h1>Emergency Dashboard</h1>
@@ -71,6 +68,7 @@
             </div>
 
             <div class="dashboard-grid">
+
                 <div class="sos-card">
                     <h2>Need Emergency Help?</h2>
                     <p>Press the button to generate an SOS alert.</p>
@@ -96,6 +94,48 @@
                     </div>
                     <div id="historyList">No alerts loaded.</div>
                 </div>
+
+            </div>
+
+            <div class="panel analytics-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Alert Analytics Dashboard</h2>
+                        <p class="muted">Overview of your emergency alerts</p>
+                    </div>
+                    <button class="small-btn" onclick="loadAnalytics()">Refresh Analytics</button>
+                </div>
+
+                <div class="dashboard-grid analytics-grid">
+                    <div class="panel">
+                        <h3>Total SOS Alerts</h3>
+                        <h2 id="totalAlerts">0</h2>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Pending Alerts</h3>
+                        <h2 id="pendingAlerts">0</h2>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Resolved Alerts</h3>
+                        <h2 id="resolvedAlerts">0</h2>
+                    </div>
+                </div>
+
+                <div class="analytics-details">
+                    <div class="panel">
+                        <h3>Unique Alert Locations</h3>
+                        <div id="uniqueLocations">No locations available.</div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Status Summary</h3>
+                        <div id="statusSummary">No status data available.</div>
+                    </div>
+                </div>
+
+                <p id="analyticsMessage" class="message"></p>
             </div>
 
             <div class="helplines">

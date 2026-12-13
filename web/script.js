@@ -1,28 +1,23 @@
 
 const API = "/api";
 
-// SHOW LOGIN
 function showLogin() {
     document.getElementById("loginSection").classList.remove("hidden");
     document.getElementById("registerSection").classList.add("hidden");
     document.getElementById("dashboardSection").classList.add("hidden");
 }
 
-// SHOW REGISTRATION
 function showRegister() {
     document.getElementById("loginSection").classList.add("hidden");
     document.getElementById("registerSection").classList.remove("hidden");
     document.getElementById("dashboardSection").classList.add("hidden");
 }
 
-// GET LOGGED-IN USER
 function currentUser() {
     return localStorage.getItem("emergencyUserId");
 }
 
-// API REQUEST FUNCTION
 async function apiRequest(path, data = null) {
-
     let options = {};
 
     if (data !== null) {
@@ -45,9 +40,7 @@ async function apiRequest(path, data = null) {
     return result;
 }
 
-// SHOW DASHBOARD
 function showDashboard(name) {
-
     document.getElementById("loginSection").classList.add("hidden");
     document.getElementById("registerSection").classList.add("hidden");
     document.getElementById("dashboardSection").classList.remove("hidden");
@@ -57,17 +50,15 @@ function showDashboard(name) {
 
     loadContacts();
     loadHistory();
+    loadAnalytics();
 }
 
-// REGISTER
 document.getElementById("registerForm").addEventListener("submit", async function(e) {
-
     e.preventDefault();
 
     const message = document.getElementById("registerMessage");
 
     try {
-
         const result = await apiRequest("/register", {
             name: document.getElementById("regName").value.trim(),
             email: document.getElementById("regEmail").value.trim(),
@@ -82,21 +73,17 @@ document.getElementById("registerForm").addEventListener("submit", async functio
         setTimeout(showLogin, 1000);
 
     } catch (error) {
-
         message.style.color = "red";
         message.textContent = error.message;
     }
 });
 
-// LOGIN
 document.getElementById("loginForm").addEventListener("submit", async function(e) {
-
     e.preventDefault();
 
     const message = document.getElementById("loginMessage");
 
     try {
-
         const result = await apiRequest("/login", {
             email: document.getElementById("loginEmail").value.trim(),
             password: document.getElementById("loginPassword").value
@@ -109,19 +96,18 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
         this.reset();
 
-    } catch (error) {
+        message.textContent = "";
 
+    } catch (error) {
+        message.style.color = "red";
         message.textContent = error.message;
     }
 });
 
-// LOAD CONTACTS
 async function loadContacts() {
-
     const list = document.getElementById("contactList");
 
     try {
-
         const result = await apiRequest(
             "/contacts?userId=" + encodeURIComponent(currentUser())
         );
@@ -134,7 +120,6 @@ async function loadContacts() {
         }
 
         result.contacts.forEach(contact => {
-
             const item = document.createElement("div");
             item.className = "contact-item";
 
@@ -159,18 +144,14 @@ async function loadContacts() {
         });
 
     } catch (error) {
-
         list.textContent = error.message;
     }
 }
 
-// ADD CONTACT
 document.getElementById("contactForm").addEventListener("submit", async function(e) {
-
     e.preventDefault();
 
     try {
-
         await apiRequest("/contacts/add", {
             userId: currentUser(),
             name: document.getElementById("contactName").value.trim(),
@@ -185,20 +166,16 @@ document.getElementById("contactForm").addEventListener("submit", async function
         alert("Emergency contact added successfully!");
 
     } catch (error) {
-
         alert(error.message);
     }
 });
 
-// DELETE CONTACT
 async function deleteContact(id) {
-
     const confirmed = confirm("Are you sure you want to delete this contact?");
 
     if (!confirmed) return;
 
     try {
-
         await apiRequest("/contacts/delete", {
             userId: currentUser(),
             contactId: id
@@ -209,14 +186,11 @@ async function deleteContact(id) {
         loadContacts();
 
     } catch (error) {
-
         alert(error.message);
     }
 }
 
-// GENERATE SOS ALERT
 async function generateSOS() {
-
     const confirmed = confirm(
         "Are you sure you want to generate an emergency SOS alert?"
     );
@@ -225,7 +199,6 @@ async function generateSOS() {
         return;
     }
 
-    // ASK FOR LOCATION
     const location = window.prompt(
         "ENTER YOUR CURRENT ADDRESS OR LOCATION:\n\nExample: Solan, Himachal Pradesh"
     );
@@ -241,7 +214,6 @@ async function generateSOS() {
     }
 
     try {
-
         const result = await apiRequest("/sos", {
             userId: currentUser(),
             location: location.trim()
@@ -250,20 +222,17 @@ async function generateSOS() {
         alert("SOS ALERT GENERATED SUCCESSFULLY!\n\n" + result.message);
 
         loadHistory();
+        loadAnalytics();
 
     } catch (error) {
-
         alert("SOS FAILED!\n" + error.message);
     }
 }
 
-// LOAD ALERT HISTORY
 async function loadHistory() {
-
     const list = document.getElementById("historyList");
 
     try {
-
         const result = await apiRequest(
             "/history?userId=" + encodeURIComponent(currentUser())
         );
@@ -276,7 +245,6 @@ async function loadHistory() {
         }
 
         result.alerts.forEach(alertData => {
-
             const item = document.createElement("div");
             item.className = "history-item";
 
@@ -289,19 +257,72 @@ async function loadHistory() {
                 " | Time: " + alertData.time;
 
             item.appendChild(details);
-
             list.appendChild(item);
         });
 
     } catch (error) {
-
         list.textContent = error.message;
     }
 }
 
-// LOGOUT
-function logout() {
+async function loadAnalytics() {
+    const message = document.getElementById("analyticsMessage");
 
+    try {
+        message.style.color = "black";
+        message.textContent = "Loading analytics...";
+
+        const result = await apiRequest(
+            "/analytics?userId=" + encodeURIComponent(currentUser())
+        );
+
+        document.getElementById("totalAlerts").textContent =
+            result.totalAlerts;
+
+        document.getElementById("pendingAlerts").textContent =
+            result.pendingAlerts;
+
+        document.getElementById("resolvedAlerts").textContent =
+            result.resolvedAlerts;
+
+        const locationList = document.getElementById("uniqueLocations");
+        locationList.innerHTML = "";
+
+        if (!result.uniqueLocations || result.uniqueLocations.length === 0) {
+            locationList.textContent = "No locations available.";
+        } else {
+            result.uniqueLocations.forEach(location => {
+                const item = document.createElement("p");
+                item.textContent = "📍 " + location;
+                locationList.appendChild(item);
+            });
+        }
+
+        const statusList = document.getElementById("statusSummary");
+        statusList.innerHTML = "";
+
+        const statuses = Object.entries(result.statusSummary || {});
+
+        if (statuses.length === 0) {
+            statusList.textContent = "No status data available.";
+        } else {
+            statuses.forEach(([status, count]) => {
+                const item = document.createElement("p");
+                item.textContent = status + ": " + count;
+                statusList.appendChild(item);
+            });
+        }
+
+        message.style.color = "green";
+        message.textContent = "Analytics updated successfully.";
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = error.message;
+    }
+}
+
+function logout() {
     localStorage.removeItem("emergencyUserId");
     localStorage.removeItem("emergencyUserName");
 
@@ -310,9 +331,7 @@ function logout() {
     showLogin();
 }
 
-// RESTORE LOGIN AFTER REFRESH
 window.addEventListener("DOMContentLoaded", function() {
-
     const userId = currentUser();
     const name = localStorage.getItem("emergencyUserName");
 

@@ -19,6 +19,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    box-shadow: 0 3px 12px #00000020;
 }
 
 .brand {
@@ -43,6 +44,15 @@ main {
 
 h1 {
     margin-bottom: 10px;
+}
+
+h2 {
+    margin-bottom: 18px;
+}
+
+h3 {
+    margin-bottom: 12px;
+    color: #334155;
 }
 
 .muted {
@@ -75,6 +85,11 @@ button {
     border: none;
     border-radius: 7px;
     font-weight: bold;
+    transition: 0.2s ease;
+}
+
+button:hover {
+    filter: brightness(0.95);
 }
 
 .primary-btn {
@@ -99,6 +114,10 @@ a {
     text-decoration: none;
 }
 
+a:hover {
+    text-decoration: underline;
+}
+
 .message {
     margin-top: 15px;
     color: #dc2626;
@@ -113,17 +132,24 @@ a {
     margin-bottom: 30px;
 }
 
+.welcome h1 {
+    color: #0f172a;
+    font-size: 32px;
+}
+
 .dashboard-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 22px;
 }
 
-.sos-card, .panel {
+.sos-card,
+.panel {
     background: white;
     border-radius: 14px;
     padding: 25px;
     box-shadow: 0 5px 20px #0000000c;
+    border: 1px solid #e2e8f0;
 }
 
 .sos-card {
@@ -162,16 +188,14 @@ a {
     font-size: 12px;
 }
 
-.panel h2 {
-    margin-bottom: 18px;
-}
-
-.contact-item, .history-item {
+.contact-item,
+.history-item {
     background: #f8fafc;
     padding: 12px;
     margin-top: 10px;
     border-radius: 7px;
     border: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
 }
 
 .contact-item {
@@ -185,17 +209,87 @@ a {
     color: white;
     background: #dc2626;
     padding: 8px 10px;
+    flex-shrink: 0;
 }
 
 .panel-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.panel-heading h2 {
+    margin-bottom: 5px;
+}
+
+.panel-heading .muted {
+    margin-bottom: 0;
 }
 
 .small-btn {
     background: #e2e8f0;
+    color: #1e293b;
     padding: 9px 12px;
+    flex-shrink: 0;
+}
+
+.analytics-panel {
+    margin-top: 25px;
+    padding: 28px;
+}
+
+.analytics-panel > .panel-heading {
+    margin-bottom: 25px;
+}
+
+.analytics-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.analytics-grid .panel {
+    text-align: center;
+    background: #f8fafc;
+    padding: 25px 15px;
+    box-shadow: none;
+}
+
+.analytics-grid .panel h3 {
+    font-size: 15px;
+    color: #64748b;
+}
+
+.analytics-grid .panel h2 {
+    font-size: 34px;
+    color: #2563eb;
+    margin-bottom: 0;
+}
+
+.analytics-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.analytics-details .panel {
+    background: #f8fafc;
+    box-shadow: none;
+}
+
+.analytics-details p {
+    padding: 10px;
+    margin-top: 8px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+.analytics-panel .message {
+    margin-top: 18px;
 }
 
 .helplines {
@@ -223,6 +317,11 @@ footer {
 }
 
 @media (max-width: 750px) {
+    main {
+        width: 94%;
+        margin: 25px auto;
+    }
+
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
@@ -230,6 +329,19 @@ footer {
     .sos-card {
         grid-row: auto;
         min-height: 350px;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-details {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .helplines {
@@ -240,5 +352,21 @@ footer {
 
     .auth-card {
         padding: 25px;
+    }
+
+    .welcome h1 {
+        font-size: 26px;
+    }
+
+    .analytics-panel {
+        padding: 18px;
+    }
+
+    .topbar {
+        padding: 16px 5%;
+    }
+
+    .brand {
+        font-size: 19px;
     }
 }

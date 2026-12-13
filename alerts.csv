@@ -1,0 +1,4 @@
+Alert ID,User ID,Message,Location,Status,Alert Time
+1,101,"Emergency SOS Alert","Solan","PENDING","2026-12-13T16:26:28.199583800"
+2,102,"Emergency SOS Alert","Shimla","RESOLVED","2026-12-13T16:26:28.199583800"
+3,101,"Emergency SOS Alert","Solan","PENDING","2026-12-13T16:26:28.199583800"

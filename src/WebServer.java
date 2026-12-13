@@ -33,7 +33,7 @@ public class WebServer {
                 return;
             }
 
-            Map<String, String> data = new HashMap<>();
+            Map<String, String> data;
 
             if (method.equals("POST")) {
                 String body = new String(
@@ -45,20 +45,22 @@ public class WebServer {
                 data = parseForm(exchange.getRequestURI().getRawQuery());
             }
 
-            if (path.equals("/api/register")) {
+            if (path.equals("/api/register") && method.equals("POST")) {
                 register(exchange, data);
-            } else if (path.equals("/api/login")) {
+            } else if (path.equals("/api/login") && method.equals("POST")) {
                 login(exchange, data);
             } else if (path.equals("/api/contacts") && method.equals("GET")) {
                 getContacts(exchange, data);
-            } else if (path.equals("/api/contacts/add")) {
+            } else if (path.equals("/api/contacts/add") && method.equals("POST")) {
                 addContact(exchange, data);
-            } else if (path.equals("/api/contacts/delete")) {
+            } else if (path.equals("/api/contacts/delete") && method.equals("POST")) {
                 deleteContact(exchange, data);
-            } else if (path.equals("/api/sos")) {
+            } else if (path.equals("/api/sos") && method.equals("POST")) {
                 generateSOS(exchange, data);
             } else if (path.equals("/api/history") && method.equals("GET")) {
                 getHistory(exchange, data);
+            } else if (path.equals("/api/analytics") && method.equals("GET")) {
+                getAnalytics(exchange, data);
             } else {
                 send(exchange, 404, "{\"success\":false,\"message\":\"API not found\"}");
             }
@@ -72,7 +74,9 @@ public class WebServer {
     private static Map<String, String> parseForm(String body) throws Exception {
         Map<String, String> values = new HashMap<>();
 
-        if (body == null || body.isEmpty()) return values;
+        if (body == null || body.isEmpty()) {
+            return values;
+        }
 
         for (String pair : body.split("&")) {
             String[] parts = pair.split("=", 2);
@@ -102,7 +106,9 @@ public class WebServer {
     }
 
     private static String escape(String value) {
-        if (value == null) return "";
+        if (value == null) {
+            return "";
+        }
 
         return value.replace("\\", "\\\\")
                     .replace("\"", "\\\"")
@@ -194,7 +200,10 @@ public class WebServer {
                 boolean first = true;
 
                 while (rs.next()) {
-                    if (!first) json.append(",");
+                    if (!first) {
+                        json.append(",");
+                    }
+
                     first = false;
 
                     json.append("{\"id\":").append(rs.getInt("contact_id"))
@@ -268,7 +277,6 @@ public class WebServer {
         }
 
         try (Connection con = DBConnection.getConnection()) {
-
             String check = "SELECT COUNT(*) FROM emergency_contacts WHERE user_id=?";
 
             try (PreparedStatement ps = con.prepareStatement(check)) {
@@ -283,21 +291,76 @@ public class WebServer {
                     }
                 }
             }
-
-            String sql = "INSERT INTO sos_alerts " +
-                         "(user_id,alert_message,location,alert_status) VALUES (?,?,?,?)";
-
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setInt(1, userId);
-                ps.setString(2, "Emergency SOS alert generated");
-                ps.setString(3, location);
-                ps.setString(4, "GENERATED");
-
-                ps.executeUpdate();
-            }
         }
 
-        send(ex, 200, "{\"success\":true,\"message\":\"SOS alert saved successfully in the database.\"}");
+        AlertExecutor executor = new AlertExecutor();
+        AlertRecord savedAlert = executor.executeSOS(userId, location);
+
+        String response = "{\"success\":true,\"message\":\"SOS alert saved successfully in the database.\",\"alertId\":" +
+                savedAlert.getAlertId() + "}";
+
+        send(ex, 200, response);
+    }
+
+    private static void getAnalytics(HttpExchange ex, Map<String, String> data)
+            throws Exception {
+
+        int userId = getUserId(data);
+
+        if (userId <= 0) {
+            send(ex, 400, "{\"success\":false,\"message\":\"Valid user ID is required.\"}");
+            return;
+        }
+
+        AlertAnalyticsService service = new AlertAnalyticsService();
+
+        long total = service.getTotalAlerts(userId);
+        long pending = service.getPendingAlerts(userId);
+        long resolved = service.getResolvedAlerts(userId);
+
+        Set<String> locations = service.getUniqueLocations(userId);
+        Map<String, Long> statusSummary = service.getStatusSummary(userId);
+
+        StringBuilder json = new StringBuilder();
+
+        json.append("{\"success\":true");
+        json.append(",\"totalAlerts\":").append(total);
+        json.append(",\"pendingAlerts\":").append(pending);
+        json.append(",\"resolvedAlerts\":").append(resolved);
+
+        json.append(",\"uniqueLocations\":[");
+
+        boolean first = true;
+
+        for (String location : locations) {
+            if (!first) {
+                json.append(",");
+            }
+
+            first = false;
+            json.append("\"").append(escape(location)).append("\"");
+        }
+
+        json.append("],\"statusSummary\":{");
+
+        first = true;
+
+        for (Map.Entry<String, Long> entry : statusSummary.entrySet()) {
+            if (!first) {
+                json.append(",");
+            }
+
+            first = false;
+
+            json.append("\"")
+                .append(escape(entry.getKey()))
+                .append("\":")
+                .append(entry.getValue());
+        }
+
+        json.append("}}");
+
+        send(ex, 200, json.toString());
     }
 
     private static void getHistory(HttpExchange ex, Map<String, String> data)
@@ -321,7 +384,10 @@ public class WebServer {
                 boolean first = true;
 
                 while (rs.next()) {
-                    if (!first) json.append(",");
+                    if (!first) {
+                        json.append(",");
+                    }
+
                     first = false;
 
                     json.append("{\"id\":").append(rs.getInt("alert_id"))
@@ -341,7 +407,9 @@ public class WebServer {
 
         String path = ex.getRequestURI().getPath();
 
-        if (path.equals("/")) path = "/index.html";
+        if (path.equals("/")) {
+            path = "/index.html";
+        }
 
         if (!path.matches("/(index\\.html|style\\.css|script\\.js)")) {
             send(ex, 404, "Not found");
@@ -357,9 +425,17 @@ public class WebServer {
 
         String type = "text/plain; charset=UTF-8";
 
-        if (path.endsWith(".html")) type = "text/html; charset=UTF-8";
-        if (path.endsWith(".css")) type = "text/css; charset=UTF-8";
-        if (path.endsWith(".js")) type = "application/javascript; charset=UTF-8";
+        if (path.endsWith(".html")) {
+            type = "text/html; charset=UTF-8";
+        }
+
+        if (path.endsWith(".css")) {
+            type = "text/css; charset=UTF-8";
+        }
+
+        if (path.endsWith(".js")) {
+            type = "application/javascript; charset=UTF-8";
+        }
 
         ex.getResponseHeaders().set("Content-Type", type);
 
@@ -388,4 +464,3 @@ public class WebServer {
         }
     }
 }
-
